@@ -1,17 +1,22 @@
 import express from 'express';
-
-const {
+// Ganti require menjadi import
+import {
     getAllPembicara,
-    createPembicara
-} = require('../controllers/pembicaraController');
+    createPembicara,
+    getPembicaraById,
+    updatePembicaraById,
+    deletePembicaraById
+} from '../controllers/pembicaraController';
 
 const router = express.Router();
 
+// Pastikan memanggil fungsi yang sesuai dengan method-nya
 router.get('/', getAllPembicara);
 router.post('/', createPembicara);
-router.get('/:id', getAllPembicara);
-router.put('/:id', createPembicara);
-router.delete('/:id', createPembicara);
 
+// Perbaikan: sesuaikan fungsi untuk ID
+router.get('/:id', getPembicaraById);
+router.put('/:id', updatePembicaraById);
+router.delete('/:id', deletePembicaraById);
 
 export default router;

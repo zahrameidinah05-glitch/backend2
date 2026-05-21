@@ -1,82 +1,102 @@
-import type { Request, Response } from "express";
-import type { Category } from "../types/category";
+import { type Request, type Response } from "express";
+import { prisma } from "../lib/db.js"; // Memanfaatkan prisma database client asli
 
-let categories: Category[] = []; // In-memory array to store categories
-
-//1.menampilkan semua category
-export const getAllCategories = (req: Request, res: Response) => {
-    res.json(categories);
-};
-//2.menyimpan data category baru
-export const createCategory = (req: Request, res: Response) => {
+// =========================================================================
+// 1. Menampilkan semua category langsung dari Cloud Supabase
+// =========================================================================
+export const getAllCategories = async (req: Request, res: Response) => {
     try {
-        const { nama } = req.body;  
-        //validasi jika data belum disii
-        if (!nama) {
-            return res.status(400).json({ message: "Nama harus diisi" });
+        // Mengambil semua data dari tabel category di Supabase
+        const categories = await prisma.categoryEvent.findMany({
+            orderBy: { id: "asc" } // Diurutkan berdasarkan id terkecil
+        });
+        res.json(categories);
+    } catch (error) {
+        res.status(500).json({ message: "Gagal mengambil data dari Supabase", error });
+    }
+};
+
+// =========================================================================
+// 2. Menyimpan data category baru ke Cloud Supabase
+// =========================================================================
+export const createCategory = async (req: Request, res: Response) => {
+    try {
+        // DISESUAIKAN: Menggunakan 'name' agar sinkron dengan input Frontend
+        const { name } = req.body;  
+        
+        if (!name) {
+            return res.status(400).json({ message: "Nama kategori (name) harus diisi" });
         }
-        //jika data sudah sudah valid
-        const newCategory: Category = {
-            id: categories.length + 1, //generate id secara sederhana
-            nama
-        };  
-        //simpan category baru ke array
-        categories.push(newCategory);
-        //kirim response dengan category yang baru dibuat
+        
+        // Memasukkan baris data baru ke tabel database Supabase
+        const newCategory = await prisma.categoryEvent.create({
+            data: {
+                name: name
+            }
+        });
+        
         res.status(201).json(newCategory);
     } catch (error) {
-        //jika terjadi error, kirim response error
-        res
-        .status(500)
-        .json({ message: "Terjadi kesalahan saat membuat category", error });   
+        res.status(500).json({ message: "Terjadi kesalahan saat membuat category di database", error });   
     }
 };  
 
-//3.menampilkan data category berdasarkan id
-export const getCategoryById = (req: Request, res: Response) => {
+// =========================================================================
+// 3. Menampilkan data category berdasarkan ID murni database
+// =========================================================================
+export const getCategoryById = async (req: Request, res: Response) => {
     try {
-        const id = parseInt(req.params.id);
-        const category = categories.find(c => c.id === id); 
+        const { id } = req.params;
+        
+        const category = await prisma.categoryEvent.findUnique({
+            where: { id: id }
+        }); 
+        
         if (!category) {
-            return res.status(404).json({ message: "Category tidak ditemukan" });
+            return res.status(404).json({ message: "Category tidak ditemukan di database" });
         }   
         res.json(category);
     } catch (error) {
-        res.status(500).json({ message: "Terjadi kesalahan saat mengambil category", error });
+        res.status(500).json({ message: "Terjadi kesalahan saat mengambil data", error });
     }
 };
 
-//4.mengupdate data category berdasarkan id
-export const updateCategoryById = (req: Request, res: Response) => {
+// =========================================================================
+// 4. Mengupdate data category berdasarkan ID murni database
+// =========================================================================
+export const updateCategoryById = async (req: Request, res: Response) => {
     try {
-        const id = parseInt(req.params.id);
-        const { nama } = req.body;
-        const categoryIndex = categories.findIndex(c => c.id === id);   
-        if (categoryIndex === -1) {
-            return res.status(404).json({ message: "Category tidak ditemukan" });
+        const { id } = req.params;
+        const { name } = req.body; // Menggunakan 'name' konsisten
+        
+        if (!name) {
+            return res.status(400).json({ message: "Nama kategori harus diisi" });
         }
-        if (!nama) {
-            return res.status(400).json({ message: "Nama harus diisi" });
-        }
-        categories[categoryIndex].nama = nama; //update nama category
-        res.json(categories[categoryIndex]);
+        
+        const updatedCategory = await prisma.categoryEvent.update({
+            where: { id: id },
+            data: { name: name }
+        });
+        
+        res.json(updatedCategory);
     } catch (error) {
-        res.status(500).json({ message: "Terjadi kesalahan saat mengupdate category", error });
+        res.status(500).json({ message: "Gagal mengupdate data ke Supabase", error });
     }
 };
 
-//5.menghapus data category berdasarkan id
-export const deleteCategoryById = (req: Request, res: Response) => {  
+// =========================================================================
+// 5. Menghapus data category dari Cloud Supabase
+// =========================================================================
+export const deleteCategoryById = async (req: Request, res: Response) => {  
     try {
-        const id = parseInt(req.params.id);
-        const categoryIndex = categories.findIndex(c => c.id === id);
-        if (categoryIndex === -1) {
-            return res.status(404).json({ message: "Category tidak ditemukan" });
-        }
-        categories.splice(categoryIndex, 1); //hapus category dari array
-        res.json({ message: "Category berhasil dihapus" });
+        const { id } = req.params;
+        
+        await prisma.categoryEvent.delete({
+            where: { id: id }
+        });
+        
+        res.json({ message: "Category berhasil dihapus dari Supabase" });
     } catch (error) {
-        res.status(500).json({ message: "Terjadi kesalahan saat menghapus category", error });
+        res.status(500).json({ message: "Gagal menghapus data dari Supabase", error });
     }   
 };
-

@@ -1,6 +1,7 @@
 export interface Event {
-    id: number;
-    nama: string;
-    tanggal: Date;
+    name: string;
+    categoryId: number;
     location: string;
+    dateEvent: Date;
+    description: string;
 }
