@@ -1,14 +1,25 @@
 import express from "express";
+import cors from "cors";
 
-import { 
-    getAllCategories, 
+
+import {
+    getAllCategories,
     createCategory,
     getCategoryById,
     updateCategoryById,
     deleteCategoryById
-} from "../controllers/categoryController.js"; // Tetap pakai .js andalan kita!
+} from "../controllers/categoryController.js";
+
 
 const router = express.Router();
+
+router.use(
+    cors({
+        origin: ["https://be-lctq.vercel.app", "http://localhost:5173"],
+        methods: ["GET", "POST", "PUT", "DELETE"],
+        credentials: true,
+    })
+);
 
 router.get("/", getAllCategories); // 1. menampilkan semua category
 router.post("/", createCategory); // 2. menyimpan data category baru

@@ -1,5 +1,6 @@
 import express from 'express';
-// Ganti require menjadi import
+import cors from 'cors';
+
 import {
     getAllPembicara,
     createPembicara,
@@ -10,11 +11,19 @@ import {
 
 const router = express.Router();
 
-// Pastikan memanggil fungsi yang sesuai dengan method-nya
+// CORS for this router only
+router.use(
+    cors({
+        origin: ["https://be-lctq.vercel.app", "http://localhost:5173"],
+        methods: ["GET", "POST", "PUT", "DELETE"],
+        credentials: true,
+    })
+);
+
 router.get('/', getAllPembicara);
 router.post('/', createPembicara);
 
-// Perbaikan: sesuaikan fungsi untuk ID
+
 router.get('/:id', getPembicaraById);
 router.put('/:id', updatePembicaraById);
 router.delete('/:id', deletePembicaraById);

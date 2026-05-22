@@ -1,122 +1,91 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/db.js";
 
-// 1. AMBIL SEMUA DATA EVENT
+// 1. AMBIL SEMUA DATA
 export const getAllEvents = async (req: Request, res: Response) => {
   try {
-    // Tanpa include karena di schema.prisma model Event kalian tidak ada relasi objek
-    // @ts-ignore
-    const data = await (prisma.Event || prisma.event).findMany();
+    const data = await prisma.event.findMany();
     return res.status(200).json(data);
   } catch (error) {
-    console.error("Error GET ALL Events:", error);
-    return res.status(500).json({ message: "Gagal mengambil data event", error: String(error) });
+    return res.status(500).json({ message: "Gagal ambil data", error: String(error) });
   }
 };
 
-// 2. BUAT EVENT BARU (FORM TAMBAH EVENT)
+// 2. BUAT EVENT BARU (FINAL)
 export const createEvent = async (req: Request, res: Response) => {
   try {
     const { name, categoryId, location, dateEvent, description } = req.body;
 
-    // Validasi input wajib sesuai skema database
-    if (!name || !categoryId || !location || !dateEvent || !description) {
-      return res.status(400).json({ message: "Semua data form wajib diisi!" });
-    }
-
-    // @ts-ignore
-    const newEvent = await (prisma.Event || prisma.event).create({
+    // Pastikan data tidak undefined sebelum masuk Prisma
+    const newEvent = await prisma.event.create({
       data: {
-        name,
-        location,
-        description,
-        dateEvent: new Date(dateEvent), // Konversi string date HTML ke format DateTime Prisma
-        categoryId: String(categoryId), // FIXED: Di schema berupa String, kita kunci ke String!
+        name: String(name),
+        location: String(location),
+        description: String(description),
+        dateEvent: new Date(dateEvent),
+        categoryId: String(categoryId),
       },
     });
 
-    return res.status(201).json({ message: "Event berhasil dibuat", data: newEvent });
+    // Kirim response 201 dengan data yang baru dibuat agar frontend tidak bingung
+    return res.status(201).json({ message: "Berhasil", data: newEvent });
   } catch (error) {
-    console.error("Error POST Event:", error);
-    return res.status(500).json({ message: "Gagal membuat event", error: String(error) });
+    console.error("DEBUG ERROR BACKEND:", error);
+    return res.status(500).json({ message: "Gagal", error: String(error) });
   }
 };
 
-// 3. DETAIL EVENT BERDASARKAN ID
+// 3. DETAIL BY ID
 export const getEventById = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    // Di schema id adalah Int autoincrement, maka wajib diubah ke Number
-    const parsedId = Number(id);
-
-    if (isNaN(parsedId)) {
-      return res.status(400).json({ message: "ID Event harus berupa angka murni" });
-    }
-
-    // @ts-ignore
-    const event = await (prisma.Event || prisma.event).findUnique({
-      where: { id: parsedId }
+    const id = parseInt(String(req.params.id));
+    const event = await prisma.event.findUnique({
+      where: { id: id },
     });
-
-    if (!event) {
-      return res.status(404).json({ message: "Event tidak ditemukan" });
-    }
+    if (!event) return res.status(404).json({ message: "Tidak ditemukan" });
     return res.status(200).json(event);
   } catch (error) {
-    console.error("Error GET BY ID Event:", error);
-    return res.status(500).json({ message: "Gagal mengambil detail event", error: String(error) });
+    return res.status(500).json({ error: String(error) });
   }
 };
 
 // 4. UPDATE EVENT
 export const updateEventById = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(String(req.params.id));
     const { name, categoryId, location, dateEvent, description } = req.body;
-    
-    const parsedId = Number(id);
 
-    if (isNaN(parsedId)) {
-      return res.status(400).json({ message: "ID Event harus berupa angka murni" });
-    }
+    const updateData: {
+      name?: string;
+      location?: string;
+      description?: string;
+      dateEvent?: Date;
+      categoryId?: string;
+    } = {};
 
-    // @ts-ignore
-    const updatedEvent = await (prisma.Event || prisma.event).update({
-      where: { id: parsedId },
-      data: {
-        name,
-        location,
-        description,
-        dateEvent: dateEvent ? new Date(dateEvent) : undefined,
-        categoryId: categoryId ? String(categoryId) : undefined,
-      },
+    if (name !== undefined) updateData.name = String(name);
+    if (location !== undefined) updateData.location = String(location);
+    if (description !== undefined) updateData.description = String(description);
+    if (dateEvent !== undefined) updateData.dateEvent = new Date(dateEvent);
+    if (categoryId !== undefined) updateData.categoryId = String(categoryId);
+
+    const updatedEvent = await prisma.event.update({
+      where: { id: id },
+      data: updateData,
     });
-
-    return res.status(200).json({ message: "Event berhasil diupdate", data: updatedEvent });
+    return res.status(200).json({ message: "Berhasil update", data: updatedEvent });
   } catch (error) {
-    console.error("Error UPDATE Event:", error);
-    return res.status(500).json({ message: "Gagal mengupdate event", error: String(error) });
+    return res.status(500).json({ error: String(error) });
   }
 };
 
 // 5. HAPUS EVENT
 export const deleteEventById = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const parsedId = Number(id);
-
-    if (isNaN(parsedId)) {
-      return res.status(400).json({ message: "ID Event harus berupa angka murni" });
-    }
-
-    // @ts-ignore
-    await (prisma.Event || prisma.event).delete({
-      where: { id: parsedId },
-    });
-
-    return res.status(200).json({ message: "Event berhasil dihapus" });
+    const id = parseInt(String(req.params.id));
+    await prisma.event.delete({ where: { id: id } });
+    return res.status(200).json({ message: "Berhasil hapus" });
   } catch (error) {
-    console.error("Error DELETE Event:", error);
-    return res.status(500).json({ message: "Gagal menghapus event", error: String(error) });
+    return res.status(500).json({ error: String(error) });
   }
 };

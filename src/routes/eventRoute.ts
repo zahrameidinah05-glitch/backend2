@@ -1,13 +1,23 @@
 import express from "express";
-import { 
-    getAllEvents, 
-    createEvent, 
-    getEventById, 
-    updateEventById, 
-    deleteEventById 
+import cors from "cors";
+
+import {
+    getAllEvents,
+    createEvent,
+    getEventById,
+    updateEventById,
+    deleteEventById,
 } from "../controllers/eventController.js"; // Pastikan pakai .js ya!
 
 const router = express.Router();
+
+router.use(
+    cors({
+        origin: ["https://be-lctq.vercel.app", "http://localhost:5173"],
+        methods: ["GET", "POST", "PUT", "DELETE"],
+        credentials: true,
+    })
+);
 
 router.get("/", getAllEvents);            // 1. Menampilkan semua data event
 router.post("/", createEvent);           // 2. Membuat event baru

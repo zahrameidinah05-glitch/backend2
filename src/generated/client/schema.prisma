@@ -17,7 +17,7 @@ model Event {
   description String
   createdAt   DateTime @default(now()) @map("created_at")
 
-  @@map("event")
+  @@map("Event")
 }
 
 model Category {
