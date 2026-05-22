@@ -26,7 +26,7 @@ export const prisma =
     },
   });
 
-  prisma.$connect()
+prisma.$connect()
   .then(() => console.log("Prisma berhasil terkoneksi!"))
   .catch((e) => console.error("GAGAL KONEKSI PRISMA:", e));
 
