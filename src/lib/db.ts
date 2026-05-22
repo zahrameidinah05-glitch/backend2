@@ -5,8 +5,7 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-// Validasi Database URL
-const databaseUrl = process.env.DATABASE_URL;
+const databaseUrl = process.env.DATABASE_URL || "postgresql://postgres.cxooperjhcgmegjhfflt:supabase2405@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres";
 
 if (!databaseUrl) {
   // Jika error di Vercel, kita akan tahu persis kalau ini masalah konfigurasi environment
