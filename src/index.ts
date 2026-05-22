@@ -18,7 +18,7 @@ app.use(
       "http://localhost:5173",
 
       // GANTI DENGAN URL FRONTEND VERCEL KAMU
-      "https://frontend-kamu.vercel.app",
+      "",
     ],
 
     methods: ["GET", "POST", "PUT", "DELETE"],

@@ -1,18 +1,19 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/db.js";
 
-// 1. GET ALL EVENTS
-export const getAllEvents = async (req: Request, res: Response) => {
+// ======================================
+// GET ALL EVENTS
+// ======================================
+export const getAllEvents = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const data = await prisma.event.findMany({
-      include: {
-        category: true,
-      },
-    });
+    const data = await prisma.event.findMany();
 
     return res.status(200).json(data);
   } catch (error) {
-    console.error("GET ALL EVENTS ERROR:", error);
+    console.error("GET EVENTS ERROR:", error);
 
     return res.status(500).json({
       message: "Gagal mengambil data event",
@@ -21,8 +22,13 @@ export const getAllEvents = async (req: Request, res: Response) => {
   }
 };
 
-// 2. CREATE EVENT
-export const createEvent = async (req: Request, res: Response) => {
+// ======================================
+// CREATE EVENT
+// ======================================
+export const createEvent = async (
+  req: Request,
+  res: Response
+) => {
   try {
     const {
       name,
@@ -45,30 +51,19 @@ export const createEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // CEK CATEGORY ADA ATAU TIDAK
-    const category = await prisma.category.findUnique({
-      where: {
-        id: Number(categoryId),
-      },
-    });
-
-    if (!category) {
-      return res.status(404).json({
-        message: "Kategori tidak ditemukan",
-      });
-    }
-
-    // CREATE EVENT
+    // CREATE
     const newEvent = await prisma.event.create({
       data: {
         name: String(name),
-        categoryId: Number(categoryId),
+
+        // WAJIB STRING SESUAI SCHEMA
+        categoryId: String(categoryId),
+
         location: String(location),
+
         description: String(description),
+
         dateEvent: new Date(dateEvent),
-      },
-      include: {
-        category: true,
       },
     });
 
@@ -86,7 +81,9 @@ export const createEvent = async (req: Request, res: Response) => {
   }
 };
 
-// 3. GET EVENT BY ID
+// ======================================
+// GET EVENT BY ID
+// ======================================
 export const getEventById = async (
   req: Request,
   res: Response
@@ -97,9 +94,6 @@ export const getEventById = async (
     const event = await prisma.event.findUnique({
       where: {
         id,
-      },
-      include: {
-        category: true,
       },
     });
 
@@ -120,7 +114,9 @@ export const getEventById = async (
   }
 };
 
-// 4. UPDATE EVENT
+// ======================================
+// UPDATE EVENT
+// ======================================
 export const updateEventById = async (
   req: Request,
   res: Response
@@ -138,7 +134,9 @@ export const updateEventById = async (
 
     // CEK EVENT
     const checkEvent = await prisma.event.findUnique({
-      where: { id },
+      where: {
+        id,
+      },
     });
 
     if (!checkEvent) {
@@ -147,20 +145,22 @@ export const updateEventById = async (
       });
     }
 
-    // UPDATE DATA
+    // UPDATE
     const updatedEvent = await prisma.event.update({
       where: {
         id,
       },
+
       data: {
         name:
           name !== undefined
             ? String(name)
             : checkEvent.name,
 
+        // WAJIB STRING
         categoryId:
           categoryId !== undefined
-            ? Number(categoryId)
+            ? String(categoryId)
             : checkEvent.categoryId,
 
         location:
@@ -178,9 +178,6 @@ export const updateEventById = async (
             ? new Date(dateEvent)
             : checkEvent.dateEvent,
       },
-      include: {
-        category: true,
-      },
     });
 
     return res.status(200).json({
@@ -197,7 +194,9 @@ export const updateEventById = async (
   }
 };
 
-// 5. DELETE EVENT
+// ======================================
+// DELETE EVENT
+// ======================================
 export const deleteEventById = async (
   req: Request,
   res: Response
@@ -205,9 +204,10 @@ export const deleteEventById = async (
   try {
     const id = Number(req.params.id);
 
-    // CEK EVENT
     const checkEvent = await prisma.event.findUnique({
-      where: { id },
+      where: {
+        id,
+      },
     });
 
     if (!checkEvent) {
@@ -216,7 +216,6 @@ export const deleteEventById = async (
       });
     }
 
-    // DELETE
     await prisma.event.delete({
       where: {
         id,

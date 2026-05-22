@@ -1,48 +1,31 @@
 {
-  // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
-    // File Layout
+    // ROOT
     "rootDir": "./src",
     "outDir": "./dist",
+
+    // NODE + ES MODULE
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    // TARGET
+    "target": "ES2022",
+
+    // NODE TYPES
+    "types": ["node"],
+
+    // IMPORT SUPPORT
     "esModuleInterop": true,
 
-    // Environment Settings
-    // See also https://aka.ms/tsconfig/module
-    "target":"es2022",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "target": "esnext",
-    "types": ["node"],
-    // For nodejs:
-    // "lib": ["esnext"],
-    // "types": ["node"],
-    // and npm install -D @types/node
-
-    // Other Outputs
+    // OUTPUT
     "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
 
-    // Stricter Typechecking Options
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-
-    // Style Options
-    // "noImplicitReturns": true,
-    // "noImplicitOverride": true,
-    // "noUnusedLocals": true,
-    // "noUnusedParameters": true,
-    // "noFallthroughCasesInSwitch": true,
-    // "noPropertyAccessFromIndexSignature": true,
-
-    // Recommended Options
+    // STRICT MODE
     "strict": true,
-    "jsx": "react-jsx",
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true,
+
+    // PERFORMANCE
+    "skipLibCheck": true
   },
+
   "include": ["src"]
 }

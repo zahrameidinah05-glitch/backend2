@@ -1,5 +1,4 @@
 import express from "express";
-import cors from "cors";
 
 import {
   getAllPembicara,
@@ -10,24 +9,6 @@ import {
 } from "../controllers/pembicaraController.js";
 
 const router = express.Router();
-
-// ======================================
-// CORS CONFIG
-// ======================================
-router.use(
-  cors({
-    origin: [
-      "http://localhost:5173",
-
-      // GANTI DENGAN URL FRONTEND VERCEL KAMU
-      "https://fe-uts.vercel.app/",
-    ],
-
-    methods: ["GET", "POST", "PUT", "DELETE"],
-
-    credentials: true,
-  })
-);
 
 // ======================================
 // PEMBICARA ROUTES
