@@ -1,133 +1,238 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/db.js";
 
-// =========================================================================
-// 1. Menampilkan semua pembicara langsung dari Cloud Supabase (VERSI AMAN)
-// =========================================================================
-export const getAllPembicara = async (req: Request, res: Response) => {
+// ======================================================
+// 1. GET ALL PEMBICARA
+// ======================================================
+export const getAllPembicara = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    // @ts-ignore
-    const speakers = await prisma.pembicara.findMany(); // Hapus orderBy dulu agar tidak memicu error 500
-    return res.json(speakers);
-  } catch (error) {
-    console.error("Error GET ALL Pembicara:", error);
-    return res.status(500).json({ message: "Gagal mengambil data pembicara", error: String(error) });
-  }
-};   
+    const speakers = await prisma.pembicara.findMany({
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
 
-// =========================================================================
-// 2. Menyimpan data pembicara baru ke Cloud Supabase (SUPER FLEXIBLE)
-// =========================================================================
-export const createPembicara = async (req: Request, res: Response) => {
+    return res.status(200).json(speakers);
+  } catch (error) {
+    console.error("GET ALL PEMBICARA ERROR:", error);
+
+    return res.status(500).json({
+      message: "Gagal mengambil data pembicara",
+      error: String(error),
+    });
+  }
+};
+
+// ======================================================
+// 2. CREATE PEMBICARA
+// ======================================================
+export const createPembicara = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    // Frontend mungkin mengirim 'job' atau 'role', kita tangkap dua-duanya biar anti-gagal!
     const { name, role, job, image } = req.body;
 
-    const finalName = name;
-    const finalRole = role || job; // Jika frontend mengirim job, otomatis diisi ke kolom role database
-    const finalImage = image || "https://placeholder.com/avatar.png"; // Amankan jika frontend belum kirim link gambar
+    const finalName = String(name || "").trim();
+    const finalRole = String(role || job || "").trim();
 
+    const finalImage =
+      image ||
+      "https://placehold.co/300x300/png";
+
+    // VALIDASI
     if (!finalName || !finalRole) {
-      return res.status(400).json({ 
-        message: "Nama dan Role/Pekerjaan pembicara wajib diisi!" 
+      return res.status(400).json({
+        message: "Nama dan role wajib diisi",
       });
     }
 
-    // @ts-ignore
+    // CREATE DATA
     const newSpeaker = await prisma.pembicara.create({
       data: {
         name: finalName,
-        role: String(finalRole), 
+        role: finalRole,
         image: finalImage,
       },
     });
 
-    return res.status(201).json(newSpeaker);
+    return res.status(201).json({
+      message: "Pembicara berhasil dibuat",
+      data: newSpeaker,
+    });
   } catch (error) {
-    console.error("Error CREATE Pembicara:", error);
-    return res.status(500).json({ 
-      message: "Terjadi kesalahan saat membuat data pembicara di database", 
-      error: String(error)
-    });   
+    console.error("CREATE PEMBICARA ERROR:", error);
+
+    return res.status(500).json({
+      message: "Gagal membuat pembicara",
+      error: String(error),
+    });
   }
 };
 
-// =========================================================================
-// 3. Menampilkan data pembicara berdasarkan ID murni database
-// =========================================================================
-export const getPembicaraById = async (req: Request, res: Response) => {
+// ======================================================
+// 3. GET PEMBICARA BY ID
+// ======================================================
+export const getPembicaraById = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const { id } = req.params;
-    const parsedId = Number(id);
+    const id = Number(req.params.id);
 
-    if (isNaN(parsedId)) {
-      return res.status(400).json({ message: "ID Pembicara harus berupa angka murni" });
+    // VALIDASI ID
+    if (isNaN(id)) {
+      return res.status(400).json({
+        message: "ID harus berupa angka",
+      });
     }
 
-    // @ts-ignore
+    // CARI DATA
     const speaker = await prisma.pembicara.findUnique({
-      where: { id: parsedId },
+      where: {
+        id,
+      },
     });
 
+    // JIKA TIDAK ADA
     if (!speaker) {
-      return res.status(404).json({ message: "Pembicara tidak ditemukan di database" });
+      return res.status(404).json({
+        message: "Pembicara tidak ditemukan",
+      });
     }
 
-    return res.json(speaker);
+    return res.status(200).json(speaker);
   } catch (error) {
-    return res.status(500).json({ message: "Terjadi kesalahan saat mengambil data pembicara", error: String(error) });
+    console.error("GET PEMBICARA BY ID ERROR:", error);
+
+    return res.status(500).json({
+      message: "Gagal mengambil detail pembicara",
+      error: String(error),
+    });
   }
 };
 
-// =========================================================================
-// 4. Mengupdate data pembicara berdasarkan ID murni database
-// =========================================================================
-export const updatePembicaraById = async (req: Request, res: Response) => {
+// ======================================================
+// 4. UPDATE PEMBICARA
+// ======================================================
+export const updatePembicaraById = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
+
     const { name, role, job, image } = req.body;
-    const parsedId = Number(id);
 
-    if (isNaN(parsedId)) {
-      return res.status(400).json({ message: "ID Pembicara harus berupa angka" });
+    // VALIDASI ID
+    if (isNaN(id)) {
+      return res.status(400).json({
+        message: "ID harus berupa angka",
+      });
     }
 
-    const updateData: any = {};
-    if (name !== undefined) updateData.name = name;
-    if (role !== undefined || job !== undefined) updateData.role = role || job;
-    if (image !== undefined) updateData.image = image;
+    // CEK DATA ADA ATAU TIDAK
+    const checkSpeaker =
+      await prisma.pembicara.findUnique({
+        where: {
+          id,
+        },
+      });
 
-    // @ts-ignore
-    const updatedSpeaker = await prisma.pembicara.update({
-      where: { id: parsedId },
-      data: updateData,
+    if (!checkSpeaker) {
+      return res.status(404).json({
+        message: "Pembicara tidak ditemukan",
+      });
+    }
+
+    // UPDATE DATA
+    const updatedSpeaker =
+      await prisma.pembicara.update({
+        where: {
+          id,
+        },
+        data: {
+          name:
+            name !== undefined
+              ? String(name)
+              : checkSpeaker.name,
+
+          role:
+            role !== undefined || job !== undefined
+              ? String(role || job)
+              : checkSpeaker.role,
+
+          image:
+            image !== undefined
+              ? String(image)
+              : checkSpeaker.image,
+        },
+      });
+
+    return res.status(200).json({
+      message: "Pembicara berhasil diupdate",
+      data: updatedSpeaker,
     });
-
-    return res.json(updatedSpeaker);
   } catch (error) {
-    return res.status(500).json({ message: "Terjadi kesalahan saat mengupdate data pembicara", error: String(error) });
+    console.error("UPDATE PEMBICARA ERROR:", error);
+
+    return res.status(500).json({
+      message: "Gagal update pembicara",
+      error: String(error),
+    });
   }
 };
 
-// =========================================================================
-// 5. Menghapus data pembicara dari Cloud Supabase
-// =========================================================================
-export const deletePembicaraById = async (req: Request, res: Response) => {
+// ======================================================
+// 5. DELETE PEMBICARA
+// ======================================================
+export const deletePembicaraById = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const { id } = req.params;
-    const parsedId = Number(id);
+    const id = Number(req.params.id);
 
-    if (isNaN(parsedId)) {
-      return res.status(400).json({ message: "ID Pembicara harus berupa angka" });
+    // VALIDASI ID
+    if (isNaN(id)) {
+      return res.status(400).json({
+        message: "ID harus berupa angka",
+      });
     }
 
-    // @ts-ignore
+    // CEK DATA
+    const checkSpeaker =
+      await prisma.pembicara.findUnique({
+        where: {
+          id,
+        },
+      });
+
+    if (!checkSpeaker) {
+      return res.status(404).json({
+        message: "Pembicara tidak ditemukan",
+      });
+    }
+
+    // DELETE
     await prisma.pembicara.delete({
-      where: { id: parsedId },
+      where: {
+        id,
+      },
     });
 
-    return res.json({ message: "Pembicara berhasil dihapus dari Supabase" });
+    return res.status(200).json({
+      message: "Pembicara berhasil dihapus",
+    });
   } catch (error) {
-    return res.status(500).json({ message: "Terjadi kesalahan saat menghapus data pembicara", error: String(error) });
+    console.error("DELETE PEMBICARA ERROR:", error);
+
+    return res.status(500).json({
+      message: "Gagal menghapus pembicara",
+      error: String(error),
+    });
   }
 };

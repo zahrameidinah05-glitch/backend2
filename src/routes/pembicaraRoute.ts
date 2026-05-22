@@ -1,31 +1,51 @@
-import express from 'express';
-import cors from 'cors';
+import express from "express";
+import cors from "cors";
 
 import {
-    getAllPembicara,
-    createPembicara,
-    getPembicaraById,
-    updatePembicaraById,
-    deletePembicaraById
-} from '../controllers/pembicaraController.js';
+  getAllPembicara,
+  createPembicara,
+  getPembicaraById,
+  updatePembicaraById,
+  deletePembicaraById,
+} from "../controllers/pembicaraController.js";
 
 const router = express.Router();
 
-// CORS for this router only
+// ======================================
+// CORS CONFIG
+// ======================================
 router.use(
-    cors({
-        origin: ["https://be-lctq.vercel.app", "http://localhost:5173"],
-        methods: ["GET", "POST", "PUT", "DELETE"],
-        credentials: true,
-    })
+  cors({
+    origin: [
+      "http://localhost:5173",
+
+      // GANTI DENGAN URL FRONTEND VERCEL KAMU
+      "https://fe-uts.vercel.app/",
+    ],
+
+    methods: ["GET", "POST", "PUT", "DELETE"],
+
+    credentials: true,
+  })
 );
 
-router.get('/', getAllPembicara);
-router.post('/', createPembicara);
+// ======================================
+// PEMBICARA ROUTES
+// ======================================
 
+// GET ALL PEMBICARA
+router.get("/", getAllPembicara);
 
-router.get('/:id', getPembicaraById);
-router.put('/:id', updatePembicaraById);
-router.delete('/:id', deletePembicaraById);
+// CREATE PEMBICARA
+router.post("/", createPembicara);
+
+// GET PEMBICARA BY ID
+router.get("/:id", getPembicaraById);
+
+// UPDATE PEMBICARA
+router.put("/:id", updatePembicaraById);
+
+// DELETE PEMBICARA
+router.delete("/:id", deletePembicaraById);
 
 export default router;

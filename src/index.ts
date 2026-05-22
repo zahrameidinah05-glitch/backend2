@@ -1,29 +1,81 @@
 import express from "express";
 import cors from "cors";
+
 import eventRoutes from "./routes/eventRoute.js";
 import categoryRoutes from "./routes/categoryRoute.js";
 import pembicaraRoutes from "./routes/pembicaraRoute.js";
 
 const app = express();
 
-app.use(cors());
+// ======================================
+// MIDDLEWARE
+// ======================================
+
+// CORS
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+
+      // GANTI DENGAN URL FRONTEND VERCEL KAMU
+      "https://frontend-kamu.vercel.app",
+    ],
+
+    methods: ["GET", "POST", "PUT", "DELETE"],
+
+    credentials: true,
+  })
+);
+
+// PARSE JSON
 app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.send('Backend Invofest Live on Vercel! 🎉');
+// ======================================
+// ROOT ROUTE
+// ======================================
+
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Backend Invofest Live on Vercel 🚀",
+  });
 });
 
-app.use('/events', eventRoutes);
-app.use('/categories', categoryRoutes);
-app.use('/pembicara', pembicaraRoutes);
+// ======================================
+// API ROUTES
+// ======================================
 
-// Supaya tidak tabrakan saat di cloud Vercel, listen port hanya jalan di laptop kamu (lokal)
+app.use("/events", eventRoutes);
+
+app.use("/categories", categoryRoutes);
+
+app.use("/pembicara", pembicaraRoutes);
+
+// ======================================
+// 404 HANDLER
+// ======================================
+
+app.use((req, res) => {
+  res.status(404).json({
+    message: "Route tidak ditemukan",
+  });
+});
+
+// ======================================
+// LOCAL SERVER
+// ======================================
+
 if (process.env.NODE_ENV !== "production") {
   const port = 3000;
+
   app.listen(port, () => {
-    console.log(`Server is running on http://localhost:${port}`);
+    console.log(
+      `Server berjalan di http://localhost:${port}`
+    );
   });
 }
 
-// WAJIB ADA: Ini nyawa utama agar serverless Vercel bisa membaca Express kamu!
+// ======================================
+// EXPORT APP FOR VERCEL
+// ======================================
+
 export default app;

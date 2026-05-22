@@ -2,27 +2,50 @@ import express from "express";
 import cors from "cors";
 
 import {
-    getAllEvents,
-    createEvent,
-    getEventById,
-    updateEventById,
-    deleteEventById,
-} from "../controllers/eventController.js"; // Pastikan pakai .js ya!
+  getAllEvents,
+  createEvent,
+  getEventById,
+  updateEventById,
+  deleteEventById,
+} from "../controllers/eventController.js";
 
 const router = express.Router();
 
+// ======================================
+// CORS CONFIG
+// ======================================
 router.use(
-    cors({
-        origin: ["https://be-lctq.vercel.app", "http://localhost:5173"],
-        methods: ["GET", "POST", "PUT", "DELETE"],
-        credentials: true,
-    })
+  cors({
+    origin: [
+      "http://localhost:5173",
+
+      // GANTI DENGAN URL FRONTEND VERCEL KAMU
+      "https://fe-uts.vercel.app/",
+    ],
+
+    methods: ["GET", "POST", "PUT", "DELETE"],
+
+    credentials: true,
+  })
 );
 
-router.get("/", getAllEvents);            // 1. Menampilkan semua data event
-router.post("/", createEvent);           // 2. Membuat event baru
-router.get("/:id", getEventById);        // 3. Menampilkan detail satu event berdasarkan ID
-router.put("/:id", updateEventById);     // 4. Mengupdate data event berdasarkan ID
-router.delete("/:id", deleteEventById);  // 5. Menghapus data event berdasarkan ID
+// ======================================
+// EVENT ROUTES
+// ======================================
+
+// GET ALL EVENTS
+router.get("/", getAllEvents);
+
+// CREATE EVENT
+router.post("/", createEvent);
+
+// GET EVENT BY ID
+router.get("/:id", getEventById);
+
+// UPDATE EVENT
+router.put("/:id", updateEventById);
+
+// DELETE EVENT
+router.delete("/:id", deleteEventById);
 
 export default router;

@@ -1,14 +1,23 @@
-// Ubah bagian import di paling atas:
-import { PrismaClient } from "@prisma/client"; 
+import "dotenv/config";
+import { PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+// CEK DATABASE URL
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL belum diisi di file .env");
+}
+
+// PRISMA CLIENT
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: ["query", "info", "warn", "error"], // Aku tambahkan log supaya kamu bisa baca error di terminal
+    log: ["query", "info", "warn", "error"],
   });
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+// SIMPAN GLOBAL AGAR TIDAK RECONNECT TERUS
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}
