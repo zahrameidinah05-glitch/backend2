@@ -1,130 +1,122 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/db.js";
 
-// =========================================================================
-// 1. Menampilkan semua data event (Membaca langsung dari Cloud Supabase)
-// =========================================================================
+// 1. AMBIL SEMUA DATA EVENT
 export const getAllEvents = async (req: Request, res: Response) => {
   try {
-    const events = await prisma.event.findMany({
-      // Menggunakan include dengan penanganan opsional sesuai schema prisma kelompokmu
-      include: {
-        category: true, 
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
-
-    res.json(events);
+    // Tanpa include karena di schema.prisma model Event kalian tidak ada relasi objek
+    // @ts-ignore
+    const data = await (prisma.Event || prisma.event).findMany();
+    return res.status(200).json(data);
   } catch (error) {
-    // Jika eror karena include 'category' tidak sesuai dengan schema.prisma, 
-    // jalankan fallback otomatis tanpa relasi agar frontend tetap tampil datanya
-    try {
-      const fallbackEvents = await prisma.event.findMany({
-        orderBy: {
-          createdAt: "desc",
-        },
-      });
-      return res.json(fallbackEvents);
-    } catch (fallbackError) {
-      res.status(500).json({
-        message: "Gagal mengambil data dari database Supabase",
-        error: fallbackError,
-      });
-    }
+    console.error("Error GET ALL Events:", error);
+    return res.status(500).json({ message: "Gagal mengambil data event", error: String(error) });
   }
 };
 
-// =========================================================================
-// 2. Menyimpan data event baru ke Supabase
-// =========================================================================
+// 2. BUAT EVENT BARU (FORM TAMBAH EVENT)
 export const createEvent = async (req: Request, res: Response) => {
   try {
     const { name, categoryId, location, dateEvent, description } = req.body;
 
-    // Validasi dasar agar server tidak crash jika ada field krusial yang kosong
-    if (!name || !categoryId || !dateEvent) {
-      return res.status(400).json({ message: "Field name, categoryId, dan dateEvent wajib diisi!" });
+    // Validasi input wajib sesuai skema database
+    if (!name || !categoryId || !location || !dateEvent || !description) {
+      return res.status(400).json({ message: "Semua data form wajib diisi!" });
     }
 
-    const newEvent = await prisma.event.create({
+    // @ts-ignore
+    const newEvent = await (prisma.Event || prisma.event).create({
       data: {
         name,
-        categoryId,
-        location: location || "",
-        dateEvent: new Date(dateEvent), // Mengonversi string input HTML date ke format DateTime database
-        description: description || "",
+        location,
+        description,
+        dateEvent: new Date(dateEvent), // Konversi string date HTML ke format DateTime Prisma
+        categoryId: String(categoryId), // FIXED: Di schema berupa String, kita kunci ke String!
       },
     });
 
-    // Mengirimkan respon balik ke frontend jika data sukses tersimpan
-    res.status(201).json(newEvent);
+    return res.status(201).json({ message: "Event berhasil dibuat", data: newEvent });
   } catch (error) {
-    res.status(500).json({ message: "Gagal menyimpan data ke Supabase", error });
+    console.error("Error POST Event:", error);
+    return res.status(500).json({ message: "Gagal membuat event", error: String(error) });
   }
 };
 
-// =========================================================================
-// 3. Menampilkan single data event berdasarkan ID
-// =========================================================================
+// 3. DETAIL EVENT BERDASARKAN ID
 export const getEventById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    // Di schema id adalah Int autoincrement, maka wajib diubah ke Number
+    const parsedId = Number(id);
 
-    const event = await prisma.event.findUnique({
-      where: { id },
-      include: { category: true }
+    if (isNaN(parsedId)) {
+      return res.status(400).json({ message: "ID Event harus berupa angka murni" });
+    }
+
+    // @ts-ignore
+    const event = await (prisma.Event || prisma.event).findUnique({
+      where: { id: parsedId }
     });
 
     if (!event) {
-      return res.status(404).json({ message: "Data event tidak ditemukan" });
+      return res.status(404).json({ message: "Event tidak ditemukan" });
     }
-
-    res.json(event);
+    return res.status(200).json(event);
   } catch (error) {
-    res.status(500).json({ message: "Gagal mengambil detail data", error });
+    console.error("Error GET BY ID Event:", error);
+    return res.status(500).json({ message: "Gagal mengambil detail event", error: String(error) });
   }
 };
 
-// =========================================================================
-// 4. Mengupdate data event berdasarkan ID
-// =========================================================================
+// 4. UPDATE EVENT
 export const updateEventById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { name, categoryId, location, dateEvent, description } = req.body;
+    
+    const parsedId = Number(id);
 
-    const updatedEvent = await prisma.event.update({
-      where: { id },
+    if (isNaN(parsedId)) {
+      return res.status(400).json({ message: "ID Event harus berupa angka murni" });
+    }
+
+    // @ts-ignore
+    const updatedEvent = await (prisma.Event || prisma.event).update({
+      where: { id: parsedId },
       data: {
         name,
-        categoryId,
         location,
-        dateEvent: dateEvent ? new Date(dateEvent) : undefined,
         description,
+        dateEvent: dateEvent ? new Date(dateEvent) : undefined,
+        categoryId: categoryId ? String(categoryId) : undefined,
       },
     });
 
-    res.json(updatedEvent);
+    return res.status(200).json({ message: "Event berhasil diupdate", data: updatedEvent });
   } catch (error) {
-    res.status(500).json({ message: "Gagal memperbarui data", error });
+    console.error("Error UPDATE Event:", error);
+    return res.status(500).json({ message: "Gagal mengupdate event", error: String(error) });
   }
 };
 
-// =========================================================================
-// 5. Menghapus data event berdasarkan ID dari Cloud Supabase
-// =========================================================================
+// 5. HAPUS EVENT
 export const deleteEventById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const parsedId = Number(id);
 
-    await prisma.event.delete({
-      where: { id },
+    if (isNaN(parsedId)) {
+      return res.status(400).json({ message: "ID Event harus berupa angka murni" });
+    }
+
+    // @ts-ignore
+    await (prisma.Event || prisma.event).delete({
+      where: { id: parsedId },
     });
 
-    res.json({ message: "Data event berhasil dihapus dari Supabase" });
+    return res.status(200).json({ message: "Event berhasil dihapus" });
   } catch (error) {
-    res.status(500).json({ message: "Gagal menghapus data", error });
+    console.error("Error DELETE Event:", error);
+    return res.status(500).json({ message: "Gagal menghapus event", error: String(error) });
   }
 };

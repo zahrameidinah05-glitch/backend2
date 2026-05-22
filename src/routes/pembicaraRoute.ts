@@ -6,7 +6,7 @@ import {
     getPembicaraById,
     updatePembicaraById,
     deletePembicaraById
-} from '../controllers/pembicaraController';
+} from '../controllers/pembicaraController.js';
 
 const router = express.Router();
 

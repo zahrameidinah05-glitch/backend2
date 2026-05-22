@@ -1,51 +1,53 @@
 import type { Request, Response } from "express";
-import { prisma } from "../lib/db.js"; // Sambungkan dengan koneksi Prisma database
+import { prisma } from "../lib/db.js";
 
 // =========================================================================
-// 1. Menampilkan semua pembicara langsung dari Cloud Supabase
+// 1. Menampilkan semua pembicara langsung dari Cloud Supabase (VERSI AMAN)
 // =========================================================================
 export const getAllPembicara = async (req: Request, res: Response) => {
   try {
-    const speakers = await prisma.speaker.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
-    res.json(speakers);
+    // @ts-ignore
+    const speakers = await prisma.pembicara.findMany(); // Hapus orderBy dulu agar tidak memicu error 500
+    return res.json(speakers);
   } catch (error) {
-    res.status(500).json({ message: "Gagal mengambil data pembicara", error });
+    console.error("Error GET ALL Pembicara:", error);
+    return res.status(500).json({ message: "Gagal mengambil data pembicara", error: String(error) });
   }
 };   
 
 // =========================================================================
-// 2. Menyimpan data pembicara baru ke Cloud Supabase
+// 2. Menyimpan data pembicara baru ke Cloud Supabase (SUPER FLEXIBLE)
 // =========================================================================
 export const createPembicara = async (req: Request, res: Response) => {
   try {
-    // DISESUAIKAN: Menggunakan 'name' dan 'job' agar sinkron dengan input Frontend React
-    const { name, job } = req.body;
+    // Frontend mungkin mengirim 'job' atau 'role', kita tangkap dua-duanya biar anti-gagal!
+    const { name, role, job, image } = req.body;
 
-    // Validasi: pastikan field utama terisi
-    if (!name || !job) {
+    const finalName = name;
+    const finalRole = role || job; // Jika frontend mengirim job, otomatis diisi ke kolom role database
+    const finalImage = image || "https://placeholder.com/avatar.png"; // Amankan jika frontend belum kirim link gambar
+
+    if (!finalName || !finalRole) {
       return res.status(400).json({ 
-        message: "Nama (name) dan Pekerjaan (job) pembicara harus diisi" 
+        message: "Nama dan Role/Pekerjaan pembicara wajib diisi!" 
       });
     }
 
-    // Memasukkan baris data baru ke tabel speaker di Supabase
-    const newSpeaker = await prisma.speaker.create({
+    // @ts-ignore
+    const newSpeaker = await prisma.pembicara.create({
       data: {
-        name,
-        job,
+        name: finalName,
+        role: String(finalRole), 
+        image: finalImage,
       },
     });
 
-    // Kirim response sukses balik ke frontend
-    res.status(201).json(newSpeaker);
+    return res.status(201).json(newSpeaker);
   } catch (error) {
-    res.status(500).json({ 
+    console.error("Error CREATE Pembicara:", error);
+    return res.status(500).json({ 
       message: "Terjadi kesalahan saat membuat data pembicara di database", 
-      error 
+      error: String(error)
     });   
   }
 };
@@ -56,18 +58,24 @@ export const createPembicara = async (req: Request, res: Response) => {
 export const getPembicaraById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const parsedId = Number(id);
 
-    const speaker = await prisma.speaker.findUnique({
-      where: { id },
+    if (isNaN(parsedId)) {
+      return res.status(400).json({ message: "ID Pembicara harus berupa angka murni" });
+    }
+
+    // @ts-ignore
+    const speaker = await prisma.pembicara.findUnique({
+      where: { id: parsedId },
     });
 
     if (!speaker) {
       return res.status(404).json({ message: "Pembicara tidak ditemukan di database" });
     }
 
-    res.json(speaker);
+    return res.json(speaker);
   } catch (error) {
-    res.status(500).json({ message: "Terjadi kesalahan saat mengambil data pembicara", error });
+    return res.status(500).json({ message: "Terjadi kesalahan saat mengambil data pembicara", error: String(error) });
   }
 };
 
@@ -77,19 +85,27 @@ export const getPembicaraById = async (req: Request, res: Response) => {
 export const updatePembicaraById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { name, job } = req.body;
+    const { name, role, job, image } = req.body;
+    const parsedId = Number(id);
 
-    const updatedSpeaker = await prisma.speaker.update({
-      where: { id },
-      data: {
-        name: name !== undefined ? name : undefined,
-        job: job !== undefined ? job : undefined,
-      },
+    if (isNaN(parsedId)) {
+      return res.status(400).json({ message: "ID Pembicara harus berupa angka" });
+    }
+
+    const updateData: any = {};
+    if (name !== undefined) updateData.name = name;
+    if (role !== undefined || job !== undefined) updateData.role = role || job;
+    if (image !== undefined) updateData.image = image;
+
+    // @ts-ignore
+    const updatedSpeaker = await prisma.pembicara.update({
+      where: { id: parsedId },
+      data: updateData,
     });
 
-    res.json(updatedSpeaker);
+    return res.json(updatedSpeaker);
   } catch (error) {
-    res.status(500).json({ message: "Terjadi kesalahan saat mengupdate data pembicara", error });
+    return res.status(500).json({ message: "Terjadi kesalahan saat mengupdate data pembicara", error: String(error) });
   }
 };
 
@@ -99,13 +115,19 @@ export const updatePembicaraById = async (req: Request, res: Response) => {
 export const deletePembicaraById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const parsedId = Number(id);
 
-    await prisma.speaker.delete({
-      where: { id },
+    if (isNaN(parsedId)) {
+      return res.status(400).json({ message: "ID Pembicara harus berupa angka" });
+    }
+
+    // @ts-ignore
+    await prisma.pembicara.delete({
+      where: { id: parsedId },
     });
 
-    res.json({ message: "Pembicara berhasil dihapus dari Supabase" });
+    return res.json({ message: "Pembicara berhasil dihapus dari Supabase" });
   } catch (error) {
-    res.status(500).json({ message: "Terjadi kesalahan saat menghapus data pembicara", error });
+    return res.status(500).json({ message: "Terjadi kesalahan saat menghapus data pembicara", error: String(error) });
   }
 };
