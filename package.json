@@ -25,5 +25,19 @@
     "prisma": "^6.19.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
+  },
+  "vercel": {
+    "builds": [
+      {
+        "src": "src/index.ts",
+        "use": "@vercel/node"
+      }
+    ],
+    "routes": [
+      {
+        "src": "/(.*)",
+        "dest": "src/index.ts"
+      }
+    ]
   }
 }
