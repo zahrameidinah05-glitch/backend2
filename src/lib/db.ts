@@ -27,6 +27,10 @@ export const prisma =
     },
   });
 
+  prisma.$connect()
+  .then(() => console.log("Prisma berhasil terkoneksi!"))
+  .catch((e) => console.error("GAGAL KONEKSI PRISMA:", e));
+
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }
