@@ -3,25 +3,29 @@
     // ROOT
     "rootDir": "./src",
     "outDir": "./dist",
+
     // NODE + ES MODULE
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+
     // TARGET
     "target": "ES2022",
+
     // NODE TYPES
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
+
     // IMPORT SUPPORT
     "esModuleInterop": true,
+
     // OUTPUT
     "sourceMap": true,
+
     // STRICT MODE
     "strict": false,
+
     // PERFORMANCE
     "skipLibCheck": true
   },
-  "include": [
-    "src"
-  ]
+
+  "include": ["src"]
 }

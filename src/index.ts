@@ -12,17 +12,14 @@ const app = express();
 // ======================================
 
 // CORS
+// Ganti bagian ini di src/index.ts
 app.use(
   cors({
     origin: [
-      "http://localhost:5173",
-
-      // GANTI DENGAN URL FRONTEND VERCEL KAMU
-      "",
+      "http://localhost:5173",            // Untuk pengembangan lokal
+      "https://fe-uts.vercel.app"         // URL Frontend Vercel Anda
     ],
-
     methods: ["GET", "POST", "PUT", "DELETE"],
-
     credentials: true,
   })
 );
