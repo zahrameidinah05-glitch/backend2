@@ -16,8 +16,8 @@ const app = express();
 app.use(
   cors({
     origin: [
-      "http://localhost:5173",            // Untuk pengembangan lokal
-      "https://fe-uts.vercel.app"         // URL Frontend Vercel Anda
+      "http://localhost:5173",
+      "https://fe-uts.vercel.app" // URL Frontend Anda yang benar
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
