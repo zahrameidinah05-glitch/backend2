@@ -1,6 +1,6 @@
 import express  from "express";
 
-import { getPembicara, createPembicara, getPembicaraById, updatePembicara, deletePembicara } from "../controllers/pembicaraController";  
+import { createPembicara, deletePembicara, getPembicara, getPembicaraById, updatePembicara } from "../controllers/pembicaraConntroller";
 
 const router = express.Router();
 

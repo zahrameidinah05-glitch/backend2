@@ -1,5 +1,5 @@
 import express  from "express";
-import { getEvents, createEvent, getEventById, updateEvent, deleteEvent } from "../controllers/eventController";
+import { createEvent, deleteEvent, getEventById, getEvents, updateEvent } from "../controllers/eventController";
 
 const router = express.Router();
 
