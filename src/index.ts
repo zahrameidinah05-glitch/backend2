@@ -17,7 +17,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",
-      "https://fe-uts.vercel.app" // URL Frontend Anda yang benar
+      "https://fe-uts.vercel.app" 
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
