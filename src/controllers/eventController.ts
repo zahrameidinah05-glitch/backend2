@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import {event} from "../types/event";
 import { prisma } from "../lib/db";
 
 export const getEvents = async (req: Request, res: Response) => {
@@ -7,7 +6,7 @@ export const getEvents = async (req: Request, res: Response) => {
     const events = await prisma.event.findMany();
     res.json(events);
   } catch (error) {
-    res.status(500).json({ error: "Gagal mengambil data event", error });
+    res.status(500).json({ error: "Gagal mengambil data event", });
   }
 };
 
