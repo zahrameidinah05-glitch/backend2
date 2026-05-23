@@ -1,13 +1,14 @@
 import { PrismaClient } from "@prisma/client";
 
-// Membuat instance PrismaClient
-const prisma = new PrismaClient({
+// Inisialisasi Prisma Client
+const prismaClient = new PrismaClient({
   log: ["error"],
 });
 
 // Koneksi ke database
-prisma.$connect()
+prismaClient.$connect()
   .then(() => console.log("Prisma berhasil terkoneksi!"))
   .catch((e) => console.error("GAGAL KONEKSI PRISMA:", e));
 
-export { prisma };
+// Gunakan export const agar terbaca dengan jelas oleh file lain
+export const prisma = prismaClient;
