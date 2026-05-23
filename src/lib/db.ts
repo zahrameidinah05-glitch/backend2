@@ -8,7 +8,7 @@ const prismaClient = new PrismaClient({
 // Koneksi ke database
 prismaClient.$connect()
   .then(() => console.log("Prisma berhasil terkoneksi!"))
-  .catch((e) => console.error("GAGAL KONEKSI PRISMA:", e));
+  .catch((e: any) => console.error("GAGAL KONEKSI PRISMA:", e));
 
 // Gunakan export const agar terbaca dengan jelas oleh file lain
 export const prisma = prismaClient;
