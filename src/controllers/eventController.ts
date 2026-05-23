@@ -1,19 +1,18 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import {event} from "../types/event";
+import { prisma } from "../lib/db";
 
 export const getEvents = async (req: Request, res: Response) => {
   try {
     const events = await prisma.event.findMany();
     res.json(events);
   } catch (error) {
-    res.status(500).json({ error: "Gagal mengambil data event" });
+    res.status(500).json({ error: "Gagal mengambil data event", error });
   }
 };
 
 export const getEventById = async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const { id } = req.params;``
   try {
     const event = await prisma.event.findUnique({
       where: { id: Number(id) },
@@ -23,7 +22,7 @@ export const getEventById = async (req: Request, res: Response) => {
     }
     res.json(event);
   } catch (error) {
-    res.status(500).json({ error: "Gagal mengambil data event" });
+    res.status(500).json({ error: "Gagal mengambil data event", error });
   }
 };
 
@@ -45,7 +44,7 @@ export const createEvent = async (req: Request, res: Response) => {
     res.status(201).json(newEvent);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Gagal membuat event" });
+    res.status(500).json({ error: "Gagal membuat event", error });
   }
 };
 
@@ -65,7 +64,7 @@ export const updateEvent = async (req: Request, res: Response) => {
     });
     res.json(updatedEvent);
   } catch (error) {
-    res.status(404).json({ error: "Event tidak ditemukan atau gagal diupdate" });
+    res.status(404).json({ error: "Event tidak ditemukan atau gagal diupdate", error });
   }
 };
 
@@ -77,6 +76,6 @@ export const deleteEvent = async (req: Request, res: Response) => {
     });
     res.status(204).send();
   } catch (error) {
-    res.status(404).json({ error: "Event tidak ditemukan atau gagal dihapus" });
+    res.status(404).json({ error: "Event tidak ditemukan atau gagal dihapus", error });
   }
 };

@@ -1,23 +1,23 @@
 import { Request, Response } from "express";
-import { Pembicara } from "../types/pembicara.js";
-import { prisma } from "../lib/db.js";
+import { Pembicara } from "../types/pembicara";
+import { prisma } from "../lib/db";
 
 let pembicara: Pembicara[] = [];
 // menampilkan data pembicara
 export const getPembicara = async (req: Request, res: Response) => {
-  const allPembicara = await prisma.pembicara.findMany({
+  const Pembicara = await prisma.pembicara.findMany({
     orderBy: { createdAt: "desc" },
   });
-  res.json(allPembicara);
+  res.json(Pembicara);
 };
 // menyimpan data pembicara
 export const createPembicara = async (req: Request, res: Response) => {
-  const { name, role } = req.body;
-  if (!name || !role) {
-    return res.status(400).json({ message: "nama dan role harus diisi" });
+  const { name, role, image } = req.body;
+  if (!name || !role || !image) {
+    return res.status(400).json({ message: "nama, role, dan image harus diisi" });
   }
   const newPembicara = await prisma.pembicara.create({
-    data: { name, role },
+    data: { name, role, image },
   });
   res.status(201).json(newPembicara);
 };
