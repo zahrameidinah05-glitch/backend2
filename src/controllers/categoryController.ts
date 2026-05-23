@@ -1,128 +1,77 @@
-import type { Request, Response } from "express";
-import { prisma } from "../lib/db.js";
+import { Request, Response } from "express";
+import { Category } from "../types/category";
+import { prisma } from "../lib/db";
 
-// 1. GET ALL CATEGORY
-export const getAllCategories = async (req: Request, res: Response) => {
-  try {
-    const data = await prisma.category.findMany();
+let categories: Category[] = [];
 
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error("Error GET ALL CATEGORY:", error);
-
-    return res.status(500).json({
-      message: "Gagal mengambil data kategori",
-      error: String(error),
-    });
-  }
+// menampilkan data category
+export const getCategories = async (req: Request, res: Response) => {
+  const AllCategory = await prisma.category.findMany({
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+  res.json(AllCategory);
 };
-
-// 2. CREATE CATEGORY
+// menyimpan data category
 export const createCategory = async (req: Request, res: Response) => {
-  try {
-    const { name } = req.body;
-
-    if (!name) {
-      return res.status(400).json({
-        message: "Nama kategori harus diisi",
-      });
-    }
-
-    const newCategory = await prisma.category.create({
-      data: {
-        name,
-      },
-    });
-
-    return res.status(201).json({
-      message: "Kategori berhasil dibuat",
-      data: newCategory,
-    });
-  } catch (error) {
-    console.error("Error CREATE CATEGORY:", error);
-
-    return res.status(500).json({
-      message: "Gagal membuat kategori",
-      error: String(error),
-    });
+  const { name } = req.body;
+  if (!name) {
+    return res.status(400).json({ message: "nama harus diisi" });
   }
+  const newCategory = await prisma.category.create({
+    data: { name },
+  });
+  res.status(201).json(newCategory);
 };
-
-// 3. GET CATEGORY BY ID
+// mengambil daata category berdasarkan id
 export const getCategoryById = async (req: Request, res: Response) => {
-  try {
-    const id = Number(req.params.id);
-
-    const category = await prisma.category.findUnique({
-      where: { id },
-    });
-
-    if (!category) {
-      return res.status(404).json({
-        message: "Kategori tidak ditemukan",
-      });
-    }
-
-    return res.status(200).json(category);
-  } catch (error) {
-    console.error("Error GET CATEGORY BY ID:", error);
-
-    return res.status(500).json({
-      message: "Gagal mengambil kategori",
-      error: String(error),
-    });
+  const id = Number(req.params.id);
+  const category = await prisma.category.findUnique({
+    where: { id },
+  });
+  if (!category) {
+    return res.status(404).json({ message: "category tidak ditemukan" });
   }
+  res.json(category);
 };
-
-// 4. UPDATE CATEGORY
-export const updateCategoryById = async (
-  req: Request,
-  res: Response
-) => {
-  try {
-    const id = Number(req.params.id);
-    const { name } = req.body;
-
-    const updatedCategory = await prisma.category.update({
-      where: { id },
-      data: { name },
-    });
-
-    return res.status(200).json({
-      message: "Kategori berhasil diupdate",
-      data: updatedCategory,
-    });
-  } catch (error) {
-    console.error("Error UPDATE CATEGORY:", error);
-
-    return res.status(500).json({
-      message: "Gagal update kategori",
-      error: String(error),
-    });
+// mengubah data category berdasarkan id
+export const updateCategory = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  const { name } = req.body;
+  if (!name) {
+    return res.status(400).json({ message: "nama harus diisi" });
   }
+  const category = await prisma.category.findUnique({ where: { id } });
+  if (!category) {
+    return res.status(404).json({ message: "category tidak ditemukan" });
+  }
+  const updated = await prisma.category.update({
+    where: { id },
+    data: { name },
+  });
+  res.json(updated);
 };
+// menghapus data category berdasarkan id
+export const deleteCategory = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  
+  const category = await prisma.category.findUnique({ where: { id } });
+  if (!category) {
+    return res.status(404).json({ message: "category tidak ditemukan" });
+  }
 
-// 5. DELETE CATEGORY
-export const deleteCategoryById = async (
-  req: Request,
-  res: Response
-) => {
-  try {
-    const id = Number(req.params.id);
 
-    await prisma.category.delete({
-      where: { id },
-    });
+  const eventTerkait = await prisma.event.findFirst({
+    where: { categoryId: id }
+  });
 
-    return res.status(200).json({
-      message: "Kategori berhasil dihapus",
-    });
-  } catch (error) {
-    console.error("Error DELETE CATEGORY:", error);
-
-    return res.status(500).json({
-      message: "Gagal menghapus kategori",
-      error: String(error),
+  if (eventTerkait) {
+    return res.status(400).json({ 
+      message: "Category tidak bisa dihapus karena masih dipakai oleh event" 
     });
   }
+
+  await prisma.category.delete({ where: { id } });
+  res.json({ message: "category berhasil dihapus" });
 };

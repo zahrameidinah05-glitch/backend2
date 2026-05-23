@@ -1,32 +1,13 @@
-import express from "express";
+import express  from "express";
 
-import {
-  getAllPembicara,
-  createPembicara,
-  getPembicaraById,
-  updatePembicaraById,
-  deletePembicaraById,
-} from "../controllers/pembicaraController.js";
+import { getPembicara, createPembicara, getPembicaraById, updatePembicara, deletePembicara } from "../controllers/pembicaraController";  
 
 const router = express.Router();
 
-// ======================================
-// PEMBICARA ROUTES
-// ======================================
-
-// GET ALL PEMBICARA
-router.get("/", getAllPembicara);
-
-// CREATE PEMBICARA
-router.post("/", createPembicara);
-
-// GET PEMBICARA BY ID
-router.get("/:id", getPembicaraById);
-
-// UPDATE PEMBICARA
-router.put("/:id", updatePembicaraById);
-
-// DELETE PEMBICARA
-router.delete("/:id", deletePembicaraById);
+router.get("/", getPembicara);  // menampilkan data pembicara
+router.post("/", createPembicara); // menyimpan data pembicara
+router.get("/:id", getPembicaraById); // mengambil daata pembicara berdasarkan id
+router.put("/:id", updatePembicara);// mengubah data pembicara berdasarkan id
+router.delete("/:id", deletePembicara);// menghapus data pembicara berdasarkan id
 
 export default router;

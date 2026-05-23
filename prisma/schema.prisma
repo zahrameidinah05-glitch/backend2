@@ -1,40 +1,42 @@
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL") 
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model Event {
-  id          Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   name        String
-  categoryId  String   @map("category_id")
-  location    String
-  dateEvent   DateTime @map("date_event")
-  description String
-  createdAt   DateTime @default(now()) @map("created_at")
+  tanggal     DateTime
+  description String     @db.Text
+  categoryId  Int        @map("category_id")
+  pembicaraId Int        @map("pembicara_id")
+  createdAt   DateTime   @default(now()) @map("created_at")
 
-  @@map("event")
+  category    Category   @relation(fields: [categoryId], references: [id])
+  pembicara   Pembicaraa @relation(fields: [pembicaraId], references: [id])
+
+  @@map("events")
 }
 
 model Category {
   id        Int      @id @default(autoincrement())
   name      String
   createdAt DateTime @default(now()) @map("created_at")
+  events    Event[]
 
   @@map("categories")
 }
 
-model pembicara {
+model Pembicaraa {
   id        Int      @id @default(autoincrement())
   name      String
   role      String
-  image     String
   createdAt DateTime @default(now()) @map("created_at")
+  events    Event[]
 
-  @@map("pembicara")
+  @@map("speakersnp")
 }

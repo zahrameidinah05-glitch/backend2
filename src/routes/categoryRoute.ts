@@ -1,32 +1,12 @@
-import express from "express";
-
-import {
-  getAllCategories,
-  createCategory,
-  getCategoryById,
-  updateCategoryById,
-  deleteCategoryById,
-} from "../controllers/categoryController.js";
+import express from 'express';
+import { createCategory, deleteCategory, getCategories, getCategoryById, updateCategory } from '../controllers/categoryController';
 
 const router = express.Router();
 
-// ======================================
-// CATEGORY ROUTES
-// ======================================
-
-// GET ALL CATEGORY
-router.get("/", getAllCategories);
-
-// CREATE CATEGORY
-router.post("/", createCategory);
-
-// GET CATEGORY BY ID
-router.get("/:id", getCategoryById);
-
-// UPDATE CATEGORY
-router.put("/:id", updateCategoryById);
-
-// DELETE CATEGORY
-router.delete("/:id", deleteCategoryById);
+router.get("/", getCategories);  // menampilkan data category
+router.post("/", createCategory); // menyimpan data category
+router.get("/:id", getCategoryById); // mengambil daata category berdasarkan id
+router.put("/:id", updateCategory);// mengubah data category berdasarkan id
+router.delete("/:id", deleteCategory);// menghapus data category berdasarkan id
 
 export default router;
