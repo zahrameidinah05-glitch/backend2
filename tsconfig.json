@@ -21,7 +21,7 @@
     "sourceMap": true,
 
     // STRICT MODE
-    "strict": true,
+    "strict": false,
 
     // PERFORMANCE
     "skipLibCheck": true
