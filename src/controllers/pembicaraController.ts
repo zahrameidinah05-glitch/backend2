@@ -5,19 +5,19 @@ import { prisma } from "../lib/db";
 let pembicara: Pembicara[] = [];
 // menampilkan data pembicara
 export const getPembicara = async (req: Request, res: Response) => {
-  const Pembicara = await prisma.pembicara.findMany({
+  const allPembicara = await prisma.pembicaraa.findMany({
     orderBy: { createdAt: "desc" },
   });
-  res.json(Pembicara);
+  res.json(allPembicara);
 };
 // menyimpan data pembicara
 export const createPembicara = async (req: Request, res: Response) => {
-  const { name, role, image } = req.body;
-  if (!name || !role || !image) {
-    return res.status(400).json({ message: "nama, role, dan image harus diisi" });
+  const { name, role } = req.body;
+  if (!name || !role) {
+    return res.status(400).json({ message: "nama dan role harus diisi" });
   }
-  const newPembicara = await prisma.pembicara.create({
-    data: { name, role, image },
+  const newPembicara = await prisma.pembicaraa.create({
+    data: { name, role },
   });
   res.status(201).json(newPembicara);
 };
@@ -25,7 +25,7 @@ export const createPembicara = async (req: Request, res: Response) => {
 // mengambil daata pembicara berdasarkan id
 export const getPembicaraById = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const pembicara = await prisma.pembicara.findUnique({ where: { id } });
+  const pembicara = await prisma.pembicaraa.findUnique({ where: { id } });
   if (!pembicara) {
     return res.status(404).json({ message: "pembicara tidak ditemukan" });
   }
@@ -38,11 +38,11 @@ export const updatePembicara = async (req: Request, res: Response) => {
   if (!name || !role) {
     return res.status(400).json({ message: "nama dan role harus diisi" });
   }
-  const pembicara = await prisma.pembicara.findUnique({ where: { id } });
+  const pembicara = await prisma.pembicaraa.findUnique({ where: { id } });
   if (!pembicara) {
     return res.status(404).json({ message: "pembicara tidak ditemukan" });
   }
-  const updated = await prisma.pembicara.update({
+  const updated = await prisma.pembicaraa.update({
     where: { id },
     data: { name, role },
   });
@@ -51,10 +51,10 @@ export const updatePembicara = async (req: Request, res: Response) => {
 // menghapus data pembicara berdasarkan id
 export const deletePembicara = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
-  const pembicara = await prisma.pembicara.findUnique({ where: { id } });
+  const pembicara = await prisma.pembicaraa.findUnique({ where: { id } });
   if (!pembicara) {
     return res.status(404).json({ message: "pembicara tidak ditemukan" });
   }
-  await prisma.pembicara.delete({ where: { id } });
+  await prisma.pembicaraa.delete({ where: { id } });
   res.json({ message: "pembicara berhasil dihapus" });
 };
